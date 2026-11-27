@@ -21,6 +21,32 @@ def expanded(queries, database):
     return (qnorm[:, None] + dnorm[None, :]) - queries.dtype.type(2) * (queries @ database.T)
 
 
+def expanded_sum64(queries, database):
+    """Multiply in the input dtype, then sum and subtract in float64.
+
+    This deliberately differs from widening operands before multiplication.
+    The per-query loop also differs from BLAS matmul, so this is an arithmetic
+    isolation experiment rather than a fair speed comparison.
+    """
+    qnorm = np.sum(queries * queries, axis=1, dtype=np.float64)
+    dnorm = np.sum(database * database, axis=1, dtype=np.float64)
+    result = np.empty((len(queries), len(database)), dtype=np.float64)
+    for i, query in enumerate(queries):
+        dot = np.sum(query * database, axis=1, dtype=np.float64)
+        result[i] = (qnorm[i] + dnorm) - 2.0 * dot
+    return result
+
+
+def expanded_full64(queries, database):
+    """Widen already stored values before products, sums, and subtraction."""
+    return expanded(queries.astype(np.float64), database.astype(np.float64))
+
+
+def expanded_full64_output32(queries, database):
+    """Isolate final output rounding after widened intermediate evaluation."""
+    return expanded_full64(queries, database).astype(np.float32)
+
+
 @dataclass
 class Method:
     name: str
