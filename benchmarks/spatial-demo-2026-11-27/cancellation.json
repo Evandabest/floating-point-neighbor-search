@@ -1,0 +1,244 @@
+{
+  "schema_version": 1,
+  "dimension": 3,
+  "offset_exponent": 16,
+  "arithmetic_input_dtype": "float32",
+  "original_query": [
+    65536.0,
+    65536.0,
+    65536.0
+  ],
+  "original_database": [
+    [
+      65538.0,
+      65537.0,
+      65535.0
+    ],
+    [
+      65537.0,
+      65536.0,
+      65536.0
+    ],
+    [
+      65534.0,
+      65538.0,
+      65537.0
+    ],
+    [
+      65539.0,
+      65535.0,
+      65538.0
+    ],
+    [
+      65533.0,
+      65534.0,
+      65535.0
+    ],
+    [
+      65537.0,
+      65533.0,
+      65538.0
+    ]
+  ],
+  "stored_query": [
+    65536.0,
+    65536.0,
+    65536.0
+  ],
+  "stored_database": [
+    [
+      65538.0,
+      65537.0,
+      65535.0
+    ],
+    [
+      65537.0,
+      65536.0,
+      65536.0
+    ],
+    [
+      65534.0,
+      65538.0,
+      65537.0
+    ],
+    [
+      65539.0,
+      65535.0,
+      65538.0
+    ],
+    [
+      65533.0,
+      65534.0,
+      65535.0
+    ],
+    [
+      65537.0,
+      65533.0,
+      65538.0
+    ]
+  ],
+  "display_query_local": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "display_ideal_database_local": [
+    [
+      2.0,
+      1.0,
+      -1.0
+    ],
+    [
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      -2.0,
+      2.0,
+      1.0
+    ],
+    [
+      3.0,
+      -1.0,
+      2.0
+    ],
+    [
+      -3.0,
+      -2.0,
+      -1.0
+    ],
+    [
+      1.0,
+      -3.0,
+      2.0
+    ]
+  ],
+  "display_stored_database_local": [
+    [
+      2.0,
+      1.0,
+      -1.0
+    ],
+    [
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      -2.0,
+      2.0,
+      1.0
+    ],
+    [
+      3.0,
+      -1.0,
+      2.0
+    ],
+    [
+      -3.0,
+      -2.0,
+      -1.0
+    ],
+    [
+      1.0,
+      -3.0,
+      2.0
+    ]
+  ],
+  "display_note": "Local display coordinates do not replace inputs to any distance kernel. Scene geometry uses no dimensionality reduction.",
+  "ideal_nearest_ids": [
+    1
+  ],
+  "stored_nearest_ids": [
+    1
+  ],
+  "exact_ideal_squared_distances": [
+    "6",
+    "1",
+    "9",
+    "14",
+    "14",
+    "14"
+  ],
+  "exact_stored_squared_distances": [
+    "6",
+    "1",
+    "9",
+    "14",
+    "14",
+    "14"
+  ],
+  "modes": {
+    "direct32": {
+      "squared_distances": [
+        6.0,
+        1.0,
+        9.0,
+        14.0,
+        14.0,
+        14.0
+      ],
+      "selected_id": 1,
+      "computed_minimum_ids": [
+        1
+      ],
+      "correct_stored": true,
+      "correct_ideal": true
+    },
+    "expanded32": {
+      "squared_distances": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "selected_id": 0,
+      "computed_minimum_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "correct_stored": false,
+      "correct_ideal": false
+    },
+    "centered_expanded32": {
+      "squared_distances": [
+        6.0,
+        1.0,
+        9.0,
+        14.0,
+        14.0,
+        14.0
+      ],
+      "selected_id": 1,
+      "computed_minimum_ids": [
+        1
+      ],
+      "correct_stored": true,
+      "correct_ideal": true
+    },
+    "expanded64_on_stored32": {
+      "squared_distances": [
+        6.0,
+        1.0,
+        9.0,
+        14.0,
+        14.0,
+        14.0
+      ],
+      "selected_id": 1,
+      "computed_minimum_ids": [
+        1
+      ],
+      "correct_stored": true,
+      "correct_ideal": true
+    }
+  },
+  "scope": "Constructed three-dimensional teaching example; separate from the 64/256-dimensional benchmark."
+}

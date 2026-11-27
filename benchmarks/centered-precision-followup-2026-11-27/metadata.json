@@ -1,0 +1,28 @@
+{
+  "status": "complete",
+  "started_at": "2026-11-27T08:15:05.732374+00:00",
+  "provenance": {
+    "git_commit": "97b856b5148dcae282371693c7755b48776d40bb",
+    "git_status": "",
+    "source_sha256": "99aafa50b50e7fc600e559e8e9693ef3df4ba78447e0c6c7a397116d97e8c7a0"
+  },
+  "parent_provenance": {
+    "git_commit": "db1e0fa592958b454dada58d0a8971fe8ce16565",
+    "git_status": "",
+    "source_sha256": "6b57e0aaeca1b0ac7d983f4d13f569e274bce25303eb4a5f16db08957154a927"
+  },
+  "environment": {
+    "python": "3.12.10 (main, Apr 26 2025, 23:25:47) [Clang 16.0.0 (clang-1600.0.26.6)]",
+    "numpy": "2.2.5",
+    "platform": "macOS-27.2-arm64-arm-64bit",
+    "machine": "arm64"
+  },
+  "selection": "All queries in dimension 256, ranking_gap family, gap exponent -12; all parent seeds and offsets",
+  "validation_scope": "Targeted follow-up on previously examined data, not held-out validation",
+  "repeats": 10,
+  "centering": "Known common offset; input storage remains float32",
+  "timing_limit": "Different reduction implementations; no speedup inference",
+  "completed_cases": 6,
+  "measurement_rows": 1920,
+  "elapsed_seconds": 34.02213254102389
+}

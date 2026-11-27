@@ -1,0 +1,264 @@
+{
+  "schema_version": 1,
+  "dimension": 3,
+  "offset_exponent": 30,
+  "arithmetic_input_dtype": "float32",
+  "original_query": [
+    1073741824.0,
+    1073741824.0,
+    1073741824.0
+  ],
+  "original_database": [
+    [
+      1073741826.0,
+      1073741825.0,
+      1073741823.0
+    ],
+    [
+      1073741825.0,
+      1073741824.0,
+      1073741824.0
+    ],
+    [
+      1073741822.0,
+      1073741826.0,
+      1073741825.0
+    ],
+    [
+      1073741827.0,
+      1073741823.0,
+      1073741826.0
+    ],
+    [
+      1073741821.0,
+      1073741822.0,
+      1073741823.0
+    ],
+    [
+      1073741825.0,
+      1073741821.0,
+      1073741826.0
+    ]
+  ],
+  "stored_query": [
+    1073741824.0,
+    1073741824.0,
+    1073741824.0
+  ],
+  "stored_database": [
+    [
+      1073741824.0,
+      1073741824.0,
+      1073741824.0
+    ],
+    [
+      1073741824.0,
+      1073741824.0,
+      1073741824.0
+    ],
+    [
+      1073741824.0,
+      1073741824.0,
+      1073741824.0
+    ],
+    [
+      1073741824.0,
+      1073741824.0,
+      1073741824.0
+    ],
+    [
+      1073741824.0,
+      1073741824.0,
+      1073741824.0
+    ],
+    [
+      1073741824.0,
+      1073741824.0,
+      1073741824.0
+    ]
+  ],
+  "display_query_local": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "display_ideal_database_local": [
+    [
+      2.0,
+      1.0,
+      -1.0
+    ],
+    [
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      -2.0,
+      2.0,
+      1.0
+    ],
+    [
+      3.0,
+      -1.0,
+      2.0
+    ],
+    [
+      -3.0,
+      -2.0,
+      -1.0
+    ],
+    [
+      1.0,
+      -3.0,
+      2.0
+    ]
+  ],
+  "display_stored_database_local": [
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "display_note": "Local display coordinates do not replace inputs to any distance kernel. Scene geometry uses no dimensionality reduction.",
+  "ideal_nearest_ids": [
+    1
+  ],
+  "stored_nearest_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "exact_ideal_squared_distances": [
+    "6",
+    "1",
+    "9",
+    "14",
+    "14",
+    "14"
+  ],
+  "exact_stored_squared_distances": [
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0"
+  ],
+  "modes": {
+    "direct32": {
+      "squared_distances": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "selected_id": 0,
+      "computed_minimum_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "correct_stored": true,
+      "correct_ideal": false
+    },
+    "expanded32": {
+      "squared_distances": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "selected_id": 0,
+      "computed_minimum_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "correct_stored": true,
+      "correct_ideal": false
+    },
+    "centered_expanded32": {
+      "squared_distances": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "selected_id": 0,
+      "computed_minimum_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "correct_stored": true,
+      "correct_ideal": false
+    },
+    "expanded64_on_stored32": {
+      "squared_distances": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "selected_id": 0,
+      "computed_minimum_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "correct_stored": true,
+      "correct_ideal": false
+    }
+  },
+  "scope": "Constructed three-dimensional teaching example; separate from the 64/256-dimensional benchmark."
+}

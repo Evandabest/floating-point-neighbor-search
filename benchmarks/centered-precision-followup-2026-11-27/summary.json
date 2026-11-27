@@ -1,0 +1,92 @@
+[
+  {
+    "condition": "center_after",
+    "method": "direct32",
+    "queries": 192,
+    "unique_queries": 143,
+    "unique_failures": 0,
+    "ideal_failures": 22,
+    "max_absolute_error": 0.0006409287452697754
+  },
+  {
+    "condition": "center_after",
+    "method": "expanded32",
+    "queries": 192,
+    "unique_queries": 143,
+    "unique_failures": 25,
+    "ideal_failures": 47,
+    "max_absolute_error": 0.0011292099952697754
+  },
+  {
+    "condition": "center_after",
+    "method": "expanded64",
+    "queries": 192,
+    "unique_queries": 143,
+    "unique_failures": 0,
+    "ideal_failures": 22,
+    "max_absolute_error": 0.0
+  },
+  {
+    "condition": "center_after",
+    "method": "expanded64_output32",
+    "queries": 192,
+    "unique_queries": 143,
+    "unique_failures": 0,
+    "ideal_failures": 22,
+    "max_absolute_error": 0.0004882216453552246
+  },
+  {
+    "condition": "center_after",
+    "method": "products32_sum64",
+    "queries": 192,
+    "unique_queries": 143,
+    "unique_failures": 0,
+    "ideal_failures": 22,
+    "max_absolute_error": 5.960464477539063e-08
+  },
+  {
+    "condition": "center_before",
+    "method": "direct32",
+    "queries": 192,
+    "unique_queries": 192,
+    "unique_failures": 0,
+    "ideal_failures": 0,
+    "max_absolute_error": 0.0006409287452697754
+  },
+  {
+    "condition": "center_before",
+    "method": "expanded32",
+    "queries": 192,
+    "unique_queries": 192,
+    "unique_failures": 36,
+    "ideal_failures": 36,
+    "max_absolute_error": 0.0011292099952697754
+  },
+  {
+    "condition": "center_before",
+    "method": "expanded64",
+    "queries": 192,
+    "unique_queries": 192,
+    "unique_failures": 0,
+    "ideal_failures": 0,
+    "max_absolute_error": 0.0
+  },
+  {
+    "condition": "center_before",
+    "method": "expanded64_output32",
+    "queries": 192,
+    "unique_queries": 192,
+    "unique_failures": 0,
+    "ideal_failures": 0,
+    "max_absolute_error": 0.0004882216453552246
+  },
+  {
+    "condition": "center_before",
+    "method": "products32_sum64",
+    "queries": 192,
+    "unique_queries": 192,
+    "unique_failures": 0,
+    "ideal_failures": 0,
+    "max_absolute_error": 5.960464477539063e-08
+  }
+]
