@@ -122,7 +122,26 @@ that a Metal-enabled build exposes a usable GPU in the current session.
 Open [the study notebook](notebooks/study.ipynb) in Jupyter. It loads the most recent
 completed run, or creates a pilot if none exists. It shows summary tables, a
 reproducible failure example, input-storage effects, and Hamming correctness.
-Plots and the interactive visualization are deferred.
+The notebook displays tables and examples.
+
+Generate static preliminary comparison figures and stratified tables from a
+completed run with the analysis command below. The interactive visualization is
+still a separate later step.
+
+```sh
+python -m pip install -e '.[plots]'
+python -m neighbor_study.analyze results/YOUR_RUN --output benchmarks/YOUR_ANALYSIS
+```
+
+The generated report includes the input grid, source revision, unique-neighbor
+failure counts, and checks for ranking-margin guarantee violations. Plots compare
+offset cases by dimension and dtype, and separate ideal-input correctness from
+stored-input correctness. Synthetic stress-grid totals are not real-world error
+rates.
+
+The [preliminary main results](benchmarks/preliminary-main-2026-11-27/README.md)
+cover 96 cases across three seeds and two dimensions. They include four comparison
+figures and a centered float32 failure example that did not appear in the pilot.
 
 Each completed run contains:
 

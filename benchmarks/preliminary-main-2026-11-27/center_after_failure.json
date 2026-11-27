@@ -1,0 +1,12 @@
+{
+  "method": "center_after",
+  "case": "ranking_gap_d256_seed7_a8_g-12",
+  "query": 0,
+  "selected_id": 552,
+  "nearest_id": 583,
+  "selected_exact_squared_distance": "16785409/16777216",
+  "nearest_exact_squared_distance": "1",
+  "selected_computed_squared_distance": 1.0,
+  "nearest_computed_squared_distance": 1.0,
+  "exact_gap": "8193/16777216"
+}
