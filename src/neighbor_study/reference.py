@@ -18,7 +18,8 @@ class ExactDistances:
 
     def minima(self, query: int) -> list[int]:
         row = self.numerators[query]
-        return [i for i, value in enumerate(row) if value == min(row)]
+        minimum = min(row)
+        return [i for i, value in enumerate(row) if value == minimum]
 
     def gap(self, query: int) -> Fraction:
         ordered = sorted(self.numerators[query])
@@ -83,10 +84,11 @@ def exact_error_summary(values: np.ndarray, reference: ExactDistances, query: in
             "zero_reference_distances": sum(x == 0 for x in reference.numerators[query])}
 
 
-def evaluate_query(values: np.ndarray, stored: ExactDistances, ideal: ExactDistances, query: int) -> dict:
+def evaluate_query(values: np.ndarray, stored: ExactDistances, ideal: ExactDistances, query: int,
+                   selected_id: int | None = None) -> dict:
     """Use exact reference ties, not floating tolerances, to judge rankings."""
     finite = np.isfinite(values)
-    selected = int(np.argmin(np.where(finite, values, np.inf))) if finite.any() else -1
+    selected = (int(np.argmin(np.where(finite, values, np.inf))) if finite.any() else -1) if selected_id is None else int(selected_id)
     winners = stored.minima(query)
     ideal_winners = ideal.minima(query)
     gap = stored.gap(query)
