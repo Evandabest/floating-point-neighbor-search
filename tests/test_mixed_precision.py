@@ -3,7 +3,7 @@ from fractions import Fraction
 import numpy as np
 
 from neighbor_study.followup import from_archive
-from neighbor_study.methods import expanded, expanded_full64, expanded_full64_output32, expanded_sum64
+from neighbor_study.methods import expanded_explicit32, expanded_full64, expanded_full64_output32, expanded_sum64
 from neighbor_study.reference import exact_squared_distances
 
 
@@ -14,6 +14,7 @@ def test_widening_operands_differs_from_only_widening_sums():
     d = np.array([[4097.0]], dtype=np.float32)
     exact = exact_squared_distances(q, d).value(0, 0)
     assert exact == Fraction(1)
+    assert expanded_explicit32(q, d)[0, 0] == 0
     assert expanded_sum64(q, d)[0, 0] == 0
     assert expanded_full64(q, d)[0, 0] == 1
     assert expanded_full64_output32(q, d)[0, 0] == 1

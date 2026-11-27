@@ -12,7 +12,7 @@ from time import perf_counter
 
 import numpy as np
 
-from .methods import (Method, direct, expanded, expanded_full64,
+from .methods import (Method, direct, expanded, expanded_explicit32, expanded_full64,
                       expanded_full64_output32, expanded_sum64, time_method)
 from .reference import ExactDistances, evaluate_query
 from .runner import provenance, write_csv, write_json
@@ -73,6 +73,7 @@ def followup(source, output, repeats=10):
                 arrays.update(reference.archive(condition + "_reference"))
                 for name, kernel, products, accumulation, out in [
                     ("expanded32", expanded, "float32", "float32", "float32"),
+                    ("products32_sum32", expanded_explicit32, "float32", "float32", "float32"),
                     ("products32_sum64", expanded_sum64, "float32", "float64", "float64"),
                     ("expanded64", expanded_full64, "float64", "float64", "float64"),
                     ("expanded64_output32", expanded_full64_output32, "float64", "float64", "float32"),

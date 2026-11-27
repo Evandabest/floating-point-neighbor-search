@@ -21,6 +21,21 @@ def expanded(queries, database):
     return (qnorm[:, None] + dnorm[None, :]) - queries.dtype.type(2) * (queries @ database.T)
 
 
+def _expanded_reduction(queries, database, dtype):
+    qnorm = np.sum(queries * queries, axis=1, dtype=dtype)
+    dnorm = np.sum(database * database, axis=1, dtype=dtype)
+    result = np.empty((len(queries), len(database)), dtype=dtype)
+    for i, query in enumerate(queries):
+        dot = np.sum(query * database, axis=1, dtype=dtype)
+        result[i] = (qnorm[i] + dnorm) - dtype(2) * dot
+    return result
+
+
+def expanded_explicit32(queries, database):
+    """Matched per-query reduction control with float32 accumulation."""
+    return _expanded_reduction(queries, database, np.float32)
+
+
 def expanded_sum64(queries, database):
     """Multiply in the input dtype, then sum and subtract in float64.
 
@@ -28,13 +43,7 @@ def expanded_sum64(queries, database):
     The per-query loop also differs from BLAS matmul, so this is an arithmetic
     isolation experiment rather than a fair speed comparison.
     """
-    qnorm = np.sum(queries * queries, axis=1, dtype=np.float64)
-    dnorm = np.sum(database * database, axis=1, dtype=np.float64)
-    result = np.empty((len(queries), len(database)), dtype=np.float64)
-    for i, query in enumerate(queries):
-        dot = np.sum(query * database, axis=1, dtype=np.float64)
-        result[i] = (qnorm[i] + dnorm) - 2.0 * dot
-    return result
+    return _expanded_reduction(queries, database, np.float64)
 
 
 def expanded_full64(queries, database):
