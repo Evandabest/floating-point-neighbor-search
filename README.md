@@ -143,6 +143,19 @@ The [preliminary main results](benchmarks/preliminary-main-2026-11-27/README.md)
 cover 96 cases across three seeds and two dimensions. They include four comparison
 figures and a centered float32 failure example that did not appear in the pilot.
 
+The [targeted precision follow-up](benchmarks/centered-precision-followup-2026-11-27/README.md)
+checks wider intermediate calculations on the remaining small-gap cases. Run it
+against an existing main run with:
+
+```sh
+python -m neighbor_study.followup --run results/YOUR_MAIN_RUN --output results/YOUR_FOLLOWUP
+```
+
+[Verified 3D examples](benchmarks/spatial-demo-2026-11-27/README.md) provide renderer-independent
+JSON for a later spatial visualizer. They demonstrate actual 3D cancellation and
+input storage collapse, and separate display coordinates from calculation inputs.
+The interactive interface itself has not been built.
+
 Each completed run contains:
 
 | File | Contents |

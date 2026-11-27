@@ -37,6 +37,15 @@
   },
   {
     "condition": "center_after",
+    "method": "products32_sum32",
+    "queries": 192,
+    "unique_queries": 143,
+    "unique_failures": 25,
+    "ideal_failures": 47,
+    "max_absolute_error": 0.0011292099952697754
+  },
+  {
+    "condition": "center_after",
     "method": "products32_sum64",
     "queries": 192,
     "unique_queries": 143,
@@ -79,6 +88,15 @@
     "unique_failures": 0,
     "ideal_failures": 0,
     "max_absolute_error": 0.0004882216453552246
+  },
+  {
+    "condition": "center_before",
+    "method": "products32_sum32",
+    "queries": 192,
+    "unique_queries": 192,
+    "unique_failures": 36,
+    "ideal_failures": 36,
+    "max_absolute_error": 0.0011292099952697754
   },
   {
     "condition": "center_before",

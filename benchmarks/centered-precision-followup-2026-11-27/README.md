@@ -12,6 +12,7 @@ survive in float32, so the denominators differ.
 | Arithmetic | Center after storage | Center before storage |
 | --- | --- | --- |
 | Expanded float32 identity | 25 / 143 | 36 / 192 |
+| Matched explicit float32 products and sums | 25 / 143 | 36 / 192 |
 | Float32 products with float64 sums | 0 / 143 | 0 / 192 |
 | Float64 products and sums | 0 / 143 | 0 / 192 |
 | Float64 products and sums then float32 output | 0 / 143 | 0 / 192 |
@@ -29,8 +30,14 @@ arithmetic cannot recover those missing input bits.
 
 The explicit product-and-sum implementation differs from the baseline matrix
 multiplication kernel, so timings are not a speed comparison. A matched explicit
-float32 reduction is useful to separate that implementation difference from the
-choice of accumulator precision.
+float32 reduction reproduced the 25 and 36 failures, while its float64 reduction
+variant eliminated them. This control supports the effect of intermediate
+precision in this implementation and cohort.
+
+The controlled run contains 2,304 per-query measurements across six methods,
+two centering conditions, and six cases. It ran from the committed source revision
+recorded in metadata.json. The first exploratory follow-up is retained in Git
+history; these files describe the subsequent run with the matched control.
 
 `summary.json`, `metadata.json`, and `by_seed.csv` retain totals, environment,
 source revision, and per-seed results. Full query measurements, timings, and

@@ -1,10 +1,10 @@
 {
   "status": "complete",
-  "started_at": "2026-11-27T08:15:05.732374+00:00",
+  "started_at": "2026-11-27T08:18:23.949889+00:00",
   "provenance": {
-    "git_commit": "97b856b5148dcae282371693c7755b48776d40bb",
+    "git_commit": "aea4747fcc879493646cbb647175006ea19cce59",
     "git_status": "",
-    "source_sha256": "99aafa50b50e7fc600e559e8e9693ef3df4ba78447e0c6c7a397116d97e8c7a0"
+    "source_sha256": "b92b856518b515d80bb7c2f7e7aa2ba430b4cade0a4154e6c35744cb987f6f84"
   },
   "parent_provenance": {
     "git_commit": "db1e0fa592958b454dada58d0a8971fe8ce16565",
@@ -23,6 +23,6 @@
   "centering": "Known common offset; input storage remains float32",
   "timing_limit": "Different reduction implementations; no speedup inference",
   "completed_cases": 6,
-  "measurement_rows": 1920,
-  "elapsed_seconds": 34.02213254102389
+  "measurement_rows": 2304,
+  "elapsed_seconds": 38.76097470798413
 }

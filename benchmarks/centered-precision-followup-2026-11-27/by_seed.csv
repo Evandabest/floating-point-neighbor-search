@@ -11,6 +11,9 @@ center_after,expanded64,7,64,48,0,8
 center_after,expanded64_output32,19,64,46,0,8
 center_after,expanded64_output32,43,64,49,0,6
 center_after,expanded64_output32,7,64,48,0,8
+center_after,products32_sum32,19,64,46,5,13
+center_after,products32_sum32,43,64,49,13,19
+center_after,products32_sum32,7,64,48,7,15
 center_after,products32_sum64,19,64,46,0,8
 center_after,products32_sum64,43,64,49,0,6
 center_after,products32_sum64,7,64,48,0,8
@@ -26,6 +29,9 @@ center_before,expanded64,7,64,64,0,0
 center_before,expanded64_output32,19,64,64,0,0
 center_before,expanded64_output32,43,64,64,0,0
 center_before,expanded64_output32,7,64,64,0,0
+center_before,products32_sum32,19,64,64,8,8
+center_before,products32_sum32,43,64,64,16,16
+center_before,products32_sum32,7,64,64,12,12
 center_before,products32_sum64,19,64,64,0,0
 center_before,products32_sum64,43,64,64,0,0
 center_before,products32_sum64,7,64,64,0,0
