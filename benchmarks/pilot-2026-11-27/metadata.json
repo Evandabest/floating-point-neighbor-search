@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "started_at": "2026-11-27T07:52:01.910277+00:00",
+  "config": {
+    "dimensions": [
+      64
+    ],
+    "seeds": [
+      7
+    ],
+    "database_size": 256,
+    "queries": 8,
+    "repeats": 10,
+    "families": null,
+    "max_cases": null
+  },
+  "environment": {
+    "python": "3.12.10 (main, Apr 26 2025, 23:25:47) [Clang 16.0.0 (clang-1600.0.26.6)]",
+    "numpy": "2.2.5",
+    "os": "macOS-27.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "numpy_blas": "{'blas': {'name': 'accelerate', 'found': True, 'version': 'unknown', 'detection method': 'system', 'include directory': 'unknown', 'lib directory': 'unknown', 'openblas configuration': 'unknown', 'pc file directory': 'unknown'}, 'lapack': {'name': 'accelerate', 'found': True, 'version': 'unknown', 'detection method': 'system', 'include directory': 'unknown', 'lib directory': 'unknown', 'openblas configuration': 'unknown', 'pc file directory': 'unknown'}}"
+  },
+  "faiss": {
+    "available": true,
+    "version": "1.14.2",
+    "compile_options": "OPTIMIZE ARM_NEON MAC_METAL ",
+    "blas_threshold": 128000,
+    "gpu_count": 0,
+    "installed_source_commit": "unknown; a nearby checkout does not identify the installed binary",
+    "gpu_experiments": "not run; this runner measures CPU search only"
+  },
+  "provenance": {
+    "git_commit": "490648bd9701a5b6365439b820f9547595d39f50",
+    "git_status": "",
+    "source_sha256": "fbcb64e334cec43e31837e44cfdcea1fe8fcefdf06db0640e6c7ee8b473b8f13"
+  },
+  "reference": "Exact dyadic rationals using arbitrary-precision integers",
+  "tie_policy": "Any exact minimizing candidate is correct; unique minima reported separately",
+  "timing": "10 repeats by default after one warm-up; FAISS one CPU thread; NumPy BLAS settings recorded, not forced",
+  "completed_cases": 16,
+  "elapsed_seconds": 6.457603916991502,
+  "completed_at": "2026-11-27T07:52:08.342188+00:00"
+}

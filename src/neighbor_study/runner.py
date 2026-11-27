@@ -6,6 +6,7 @@ import csv
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import platform
 import subprocess
@@ -103,6 +104,9 @@ def run(output, *, dimensions=(64,), seeds=(7,), n_database=256, n_queries=8,
                            "queries": n_queries, "repeats": repeats, "families": families, "max_cases": max_cases},
                 "environment": {"python": sys.version, "numpy": np.__version__,
                                 "os": platform.platform(), "machine": platform.machine(),
+                                "processor": platform.processor(), "logical_cpus": os.cpu_count(),
+                                "thread_environment": {key: os.environ.get(key) for key in (
+                                    "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS")},
                                 "numpy_blas": str(np.__config__.CONFIG.get("Build Dependencies", {}))},
                 "faiss": capabilities(faiss), "provenance": provenance(),
                 "reference": "Exact dyadic rationals using arbitrary-precision integers",
