@@ -24,7 +24,7 @@
   const canvas = $("scene");
   const context = canvas.getContext("2d");
   let width = 1, height = 1, scheduled = false, drag = null, hitTargets = [];
-  const colors = { query: "#ffdc89", exact: "#69e3c1", chosen: "#ff987c", other: "#8ba8c4" };
+  const colors = { query: "#f3cf81", exact: "#72d7b9", chosen: "#f59a83", other: "#a5bacb" };
   const tooltip = document.createElement("div");
   tooltip.className = "point-tooltip";
   tooltip.hidden = true;
@@ -118,26 +118,29 @@
     context.beginPath(); context.moveTo(p.x, p.y); context.lineTo(q.x, q.y);
     context.strokeStyle = color; context.lineWidth = weight; context.setLineDash(dash); context.stroke(); context.setLineDash([]);
   }
-  function textLabel(text, p, color, x = 15, y = -13) {
-    context.font = '600 14px ui-monospace, SFMono-Regular, Consolas, monospace';
+  function textLabel(text, p, color, x = 15, y = -13, centered = false) {
+    context.font = '500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     const w = context.measureText(text).width;
-    context.fillStyle = "rgba(16,31,45,.88)";
+    if (centered) x = -w / 2;
+    context.fillStyle = "rgba(23,38,51,.94)";
     context.fillRect(p.x + x - 5, p.y + y - 12, w + 10, 22);
     context.fillStyle = color; context.fillText(text, p.x + x, p.y + y + 3);
   }
-  function sphere(position, color, radius, label, exact, selected, ghost = false, labelY = -13) {
+  function drawPoint(position, color, radius, label, exact, selected, ghost = false, labelY = -13) {
     const point = project(position), r = radius * Math.max(.75, Math.min(1.4, point.scale));
     if (ghost) {
       context.beginPath(); context.arc(point.x, point.y, r + 2, 0, 2 * Math.PI);
       context.setLineDash([4, 4]); context.lineWidth = 1.8; context.strokeStyle = color; context.stroke(); context.setLineDash([]);
     } else {
-      context.save(); context.shadowColor = color; context.shadowBlur = selected || exact ? 12 : 3;
-      const gradient = context.createRadialGradient(point.x - r * .3, point.y - r * .3, 0, point.x, point.y, r);
-      gradient.addColorStop(0, "#f3f9ff"); gradient.addColorStop(.35, color); gradient.addColorStop(1, color);
-      context.fillStyle = gradient; context.beginPath(); context.arc(point.x, point.y, r, 0, 2 * Math.PI); context.fill(); context.restore();
-      if (exact) { context.strokeStyle = colors.exact; context.lineWidth = 2; context.beginPath(); context.arc(point.x, point.y, r + 5, 0, Math.PI * 2); context.stroke(); }
+      context.fillStyle = color;
+      context.beginPath(); context.arc(point.x, point.y, r, 0, 2 * Math.PI); context.fill();
+      context.strokeStyle = "#172633"; context.lineWidth = 2; context.stroke();
+      if (exact || selected) {
+        context.strokeStyle = exact ? colors.exact : colors.chosen; context.lineWidth = 1.5;
+        context.beginPath(); context.arc(point.x, point.y, r + 4, 0, Math.PI * 2); context.stroke();
+      }
     }
-    textLabel(label, point, ghost ? "#b8cbd9" : color, 15, labelY);
+    textLabel(label, point, ghost ? "#bdcbd5" : color, 15, labelY, label.startsWith("Q +"));
     hitTargets.push({ x: point.x, y: point.y, radius: r + 13, label, position, ghost });
   }
   function draw() {
@@ -146,17 +149,17 @@
     const example = current(), result = example.modes[state.method], points = example.display_stored_database_local;
     hitTargets = [];
     for (let i = -4; i <= 4; i++) {
-      line([i, -2.75, -4], [i, -2.75, 4], "rgba(128,162,187,.18)");
-      line([-4, -2.75, i], [4, -2.75, i], "rgba(128,162,187,.18)");
+      line([i, -2.75, -4], [i, -2.75, 4], "rgba(165,186,203,.13)");
+      line([-4, -2.75, i], [4, -2.75, i], "rgba(165,186,203,.13)");
     }
     const origin = [0, 0, 0];
     for (const [axis, end] of [["x", [4.3, 0, 0]], ["y", [0, 3.5, 0]], ["z", [0, 0, 4.3]]]) {
-      line(origin, end, "rgba(159,186,205,.45)", 1, [4, 5]);
-      textLabel(axis, project(end), "#9db6c9", 2, 0);
+      line(origin, end, "rgba(165,186,203,.45)", 1, [4, 5]);
+      textLabel(axis, project(end), "#b6c4cf", 2, 0);
     }
     const ghosts = example.display_ideal_database_local.map((position, id) => ({ position, id })).filter(({ position, id }) => !samePoint(position, points[id]));
     if (state.ideal) {
-      for (const ghost of ghosts) line(points[ghost.id], ghost.position, "rgba(167,195,210,.45)", 1, [3, 5]);
+      for (const ghost of ghosts) line(points[ghost.id], ghost.position, "rgba(165,186,203,.55)", 1, [3, 5]);
       if (ghosts.some((g) => example.ideal_nearest_ids.includes(g.id))) line(origin, example.display_ideal_database_local[example.ideal_nearest_ids[0]], colors.exact, 2, [5, 6]);
     }
     for (const id of example.ideal_nearest_ids) {
@@ -177,17 +180,21 @@
     const atQuery = groups.get("0,0,0");
     for (const object of objects) {
       if (object.query) {
-        sphere(origin, colors.query, 11, atQuery ? `Q + ${atQuery.ids.length} candidate${atQuery.ids.length === 1 ? "" : "s"}` : "Q", false, false, false, atQuery ? -36 : -13);
+        drawPoint(origin, colors.query, 11, atQuery ? `Q + ${atQuery.ids.length} candidate${atQuery.ids.length === 1 ? "" : "s"}` : "Q", false, Boolean(atQuery && atQuery.ids.includes(result.selected_id)), false, atQuery ? -36 : -13);
       } else if (object.ghost) {
-        sphere(object.position, example.ideal_nearest_ids.includes(object.id) ? colors.exact : "#7998ad", 7, `P${object.id} ideal`, false, false, true);
+        drawPoint(object.position, example.ideal_nearest_ids.includes(object.id) ? colors.exact : "#a5bacb", 7, `P${object.id} ideal`, false, false, true);
       } else if (!samePoint(object.position, origin)) {
         const selected = object.ids.includes(result.selected_id), exact = object.ids.some((id) => example.ideal_nearest_ids.includes(id) && samePoint(points[id], example.display_ideal_database_local[id]));
         const label = object.ids.map((id) => `P${id}`).join(" / ");
-        sphere(object.position, selected ? colors.chosen : exact ? colors.exact : colors.other, selected ? 10 : 8, label, exact, selected);
+        drawPoint(object.position, selected ? colors.chosen : exact ? colors.exact : colors.other, selected ? 10 : 8, label, exact, selected);
       }
     }
   }
-  function requestDraw() { if (!scheduled) { scheduled = true; requestAnimationFrame(draw); } }
+  function requestDraw() {
+    $("zoom-in").disabled = state.zoom >= 2;
+    $("zoom-out").disabled = state.zoom <= .6;
+    if (!scheduled) { scheduled = true; requestAnimationFrame(draw); }
+  }
   function resize() {
     const rect = canvas.getBoundingClientRect(), ratio = Math.min(devicePixelRatio || 1, 2);
     width = rect.width; height = rect.height;

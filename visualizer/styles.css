@@ -81,7 +81,7 @@ canvas:active { cursor: grabbing; }
 .camera-tools button { display: grid; place-items: center; border: 0; background: none; color: var(--scene-ink); width: 42px; height: 42px; }
 .camera-tools svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.5; fill: none; }
 .camera-tools button + button { border-left: 1px solid #647786; }
-.camera-tools button:hover { background: #2c414f; }
+.camera-tools button:hover:not(:disabled) { background: #2c414f; }
 .gesture-hint { position: absolute; bottom: 32px; left: 24px; color: var(--scene-muted); font-size: 13px; pointer-events: none; }
 .gesture-hint span { padding: 0 6px; }
 .scene-legend { border-top: 1px solid var(--scene-line); display: flex; flex-wrap: wrap; gap: 12px 24px; padding: 16px 24px; font-size: 13px; color: var(--scene-ink); }
@@ -101,7 +101,7 @@ legend, .label-row h2 { font-size: 14px; font-weight: 600; padding: 0; margin: 0
 .method-grid label:hover { background: #f5f7f8; border-color: #9caab2; }
 .method-grid label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
 .method-grid input { width: 15px; height: 15px; flex: 0 0 15px; margin: 2px 0 0; accent-color: var(--accent); }
-.method-grid label > span { min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.4; }
+.method-grid label > span { min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
 .method-precision { display: block; font-size: 13px; color: var(--muted); font-weight: 400; margin-top: 4px; }
 .formula { font-family: Georgia, "Times New Roman", serif; font-size: 19px; padding: 16px 4px 0; text-align: center; line-height: 1.5; }
 .long-formula { font-size: 15px; }
