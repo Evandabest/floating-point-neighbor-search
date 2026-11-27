@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A verified three-dimensional experiment in floating-point error and nearest-neighbor search.">
+  <title>Precision in 3D · Nearest Neighbor Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23172737'/%3E%3Ccircle cx='12' cy='19' r='4' fill='%236be3c4'/%3E%3Ccircle cx='23' cy='10' r='3' fill='%23ff967c'/%3E%3Cpath d='m12 19 11-9' stroke='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="scenarios.js" defer></script>
+  <script src="scene.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#experiment">Skip to experiment</a>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="Nearest Neighbor Lab home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m8 23 15-14M8 23V7m0 16h18"/><circle cx="8" cy="23" r="4"/><circle cx="23" cy="9" r="3"/></svg><span>Nearest Neighbor <strong>Lab</strong></span></a>
+    <div class="header-meta"><span>CSC301 · Scientific Programming</span><a href="#research-notes">About this experiment</a></div>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div><p class="eyebrow">An experiment in numerical precision</p><h1 id="page-title">Precision in 3D</h1><p class="subtitle">Rotate the points and see how arithmetic changes the nearest neighbor.</p></div>
+      <div class="presets" role="group" aria-label="Experiment presets">
+        <button type="button" data-preset="0" aria-pressed="false">Ordinary scale</button>
+        <button type="button" data-preset="16" aria-pressed="true">Cancellation</button>
+        <button type="button" data-preset="30" aria-pressed="false">Input collapse</button>
+      </div>
+    </section>
+    <noscript><p class="notice">Enable JavaScript to rotate the scene and compare the precomputed experiments.</p></noscript>
+    <div class="workspace" id="experiment">
+      <div class="scene-column">
+        <section class="scene-panel" aria-labelledby="scene-title">
+          <div class="scene-top"><div><span class="scene-kicker">True 3D geometry</span><h2 id="scene-title">The query and its candidates</h2></div><button type="button" id="reset-view" class="scene-button">Reset view</button></div>
+          <div class="canvas-wrap"><canvas id="scene" tabindex="0" role="img" aria-label="Rotatable 3D scene with a query and six candidates. Drag or use arrow keys to rotate; plus and minus to zoom; Home to reset." aria-describedby="scene-summary"></canvas><div class="camera-tools" role="group" aria-label="Camera zoom"><button id="zoom-in" type="button" aria-label="Zoom in">+</button><button id="zoom-out" type="button" aria-label="Zoom out">−</button></div><div class="gesture-hint">Drag to rotate <span>·</span> Scroll to zoom</div></div>
+          <div class="scene-legend"><span><i class="legend-query"></i>Query Q</span><span><i class="legend-exact"></i>Ideal nearest</span><span><i class="legend-chosen"></i>Computed choice</span><span><i class="legend-other"></i>Other candidates</span></div>
+          <p id="scene-summary" class="sr-only"></p>
+        </section>
+        <section class="distance-panel" aria-labelledby="distance-title">
+          <div class="section-heading"><div><p class="eyebrow">Squared distances</p><h2 id="distance-title">The numbers behind the scene</h2></div><button id="download-case" class="text-button" type="button">Download this case</button></div>
+          <div class="table-scroll"><table><caption class="sr-only">Exact ideal distances, exact stored-input distances, and computed squared distances for each candidate.</caption><thead><tr><th scope="col">Candidate</th><th scope="col">Exact ideal</th><th scope="col">Exact stored</th><th scope="col">Computed</th></tr></thead><tbody id="distance-rows"></tbody></table></div>
+          <p class="table-note">All values are squared distances. Exact references use Python integer arithmetic. Computed ties are broken by the lowest candidate ID.</p>
+        </section>
+      </div>
+      <aside class="controls" aria-label="Experiment controls">
+        <fieldset class="method-field"><legend>Distance calculation</legend><div class="method-grid">
+          <label><input type="radio" name="method" value="expanded32" checked><span>Expanded<span class="method-precision">float32</span></span></label>
+          <label><input type="radio" name="method" value="direct32"><span>Direct<span class="method-precision">float32</span></span></label>
+          <label><input type="radio" name="method" value="centered_expanded32"><span>Centered<span class="method-precision">float32</span></span></label>
+          <label><input type="radio" name="method" value="expanded64_on_stored32"><span>Expanded<span class="method-precision">float64 intermediates</span></span></label>
+        </div><div id="formula" class="formula" aria-label="Distance formula">‖q‖² + ‖x‖² − 2(q · x)</div><p id="method-description" class="control-note"></p></fieldset>
+        <section class="offset-field" aria-labelledby="offset-label"><div class="label-row"><h2 id="offset-label"><label for="offset">Common coordinate offset</label></h2><output id="power" for="offset">2<sup>16</sup></output></div><input id="offset" type="range" min="0" max="30" step="1" value="16" aria-valuetext="2 to the power 16, or 65,536"><div class="range-ends"><span>2⁰</span><span>2³⁰</span></div><p class="coordinate-readout">Q = (A, A, A)<br>A = <span id="query-coordinate">65,536</span></p><p class="control-note">The same offset is added to every coordinate. Ideal distances stay unchanged.</p></section>
+        <label class="ghost-toggle"><input type="checkbox" id="show-ideal" checked><span>Show original ideal positions<small>Dashed outlines appear when storage moves a point.</small></span></label>
+        <section id="outcome" class="outcome" data-tone="error" aria-live="polite" aria-atomic="true"><p class="eyebrow">What this calculation returns</p><h2 id="outcome-title"></h2><p id="outcome-description"></p><dl class="outcome-numbers"><div><dt>Selected</dt><dd id="selected-id"></dd></div><div><dt>Ideal nearest</dt><dd id="nearest-id"></dd></div><div><dt>Computed ties</dt><dd id="tie-count"></dd></div></dl><div class="correctness"><span id="stored-status"></span><span id="ideal-status"></span></div></section>
+        <p class="local-note">The scene uses local coordinates for drawing. That display shift never changes the calculation.</p>
+      </aside>
+    </div>
+    <section id="research-notes" class="research-notes" aria-labelledby="research-title"><div><p class="eyebrow">From the project</p><h2 id="research-title">Why can the answer change?</h2></div><div class="note-columns"><article><h3>Cancellation in the formula</h3><p>Subtracting large, nearly equal norms can erase small distances. The expanded formula is mathematically equivalent to direct squared differences, but its floating-point result can differ.</p></article><article><h3>Information lost during storage</h3><p>At large offsets, float32 cannot store small coordinate differences. Points can collapse together before search begins. Centering or widening arithmetic afterward cannot restore those positions.</p></article><article><h3>A verified teaching example</h3><p>These are actual 3D points, not a projection of the 64- and 256-dimensional benchmark. All calculation results are precomputed in Python. Rotating the camera does not recalculate distances.</p></article></div><details><summary>Calculation details and FAISS connection</summary><p id="engine-info"></p><p>Direct and centered modes use float32 input and arithmetic. The float64 mode widens already stored float32 coordinates before products and sums. It cannot recover input information lost during conversion. Raw negative squared-distance estimates are preserved.</p><p>This project connects to Evan’s open-source work on FAISS: <a href="https://github.com/facebookresearch/faiss/pull/5144" target="_blank" rel="noreferrer">the Apple Silicon Metal backend</a> and <a href="https://github.com/facebookresearch/faiss/pull/5759" target="_blank" rel="noreferrer">binary Hamming search</a>. This scene illustrates Euclidean numerical error; it is not a FAISS GPU benchmark.</p></details></section>
+  </main>
+  <footer><span>Nearest Neighbor Lab · Evan · CSC301</span><span>Works offline · No account or external libraries</span></footer>
+</body>
+</html>
