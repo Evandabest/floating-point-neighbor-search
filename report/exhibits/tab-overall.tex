@@ -1,0 +1,18 @@
+\begin{table}[!htbp]
+\singlespacing
+\centering\small
+\begin{tabular}{llrr}
+\toprule Precision & Method & Unique stored failures & Original failures\\\midrule
+float32 & Direct & 0/2,154 & 729/3,072\\
+ & Expanded & 1,034/2,154 & 1,902/3,072\\
+ & Center after storage & 25/2,154 & 754/3,072\\
+ & Center before storage & 36/3,072 & 36/3,072\\
+ & Faiss high threshold & 0/2,154 & 729/3,072\\
+ & Faiss low threshold & 1,130/2,154 & 1,997/3,072\\\midrule
+float64 & Direct & 0/3,072 & 0/3,072\\
+ & Expanded & 727/3,072 & 727/3,072\\
+ & Center after storage & 0/3,072 & 0/3,072\\
+ & Center before storage & 0/3,072 & 0/3,072\\\bottomrule
+\end{tabular}
+\caption{Main correctness counts. Original correctness accepts any exact original minimizer. Stored counts restrict to unique minima. Preprocessing changes the stored geometry and denominator. Faiss uses float32 inputs in both configurations.}\label{tab:overall}
+\end{table}

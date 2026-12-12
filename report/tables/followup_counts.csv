@@ -1,0 +1,13 @@
+condition,method,queries,unique_queries,unique_failures,ideal_failures
+center_after,direct32,192,143,0,22
+center_after,expanded32,192,143,25,47
+center_after,expanded64,192,143,0,22
+center_after,expanded64_output32,192,143,0,22
+center_after,products32_sum32,192,143,25,47
+center_after,products32_sum64,192,143,0,22
+center_before,direct32,192,192,0,0
+center_before,expanded32,192,192,36,36
+center_before,expanded64,192,192,0,0
+center_before,expanded64_output32,192,192,0,0
+center_before,products32_sum32,192,192,36,36
+center_before,products32_sum64,192,192,0,0

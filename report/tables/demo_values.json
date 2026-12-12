@@ -1,0 +1,119 @@
+[
+  {
+    "offset_exponent": 0,
+    "method": "direct32",
+    "distances": [
+      6.0,
+      1.0,
+      9.0,
+      14.0,
+      14.0,
+      14.0
+    ],
+    "selected": 1
+  },
+  {
+    "offset_exponent": 0,
+    "method": "expanded32",
+    "distances": [
+      6.0,
+      1.0,
+      9.0,
+      14.0,
+      14.0,
+      14.0
+    ],
+    "selected": 1
+  },
+  {
+    "offset_exponent": 0,
+    "method": "centered_expanded32",
+    "distances": [
+      6.0,
+      1.0,
+      9.0,
+      14.0,
+      14.0,
+      14.0
+    ],
+    "selected": 1
+  },
+  {
+    "offset_exponent": 12,
+    "method": "direct32",
+    "distances": [
+      6.0,
+      1.0,
+      9.0,
+      14.0,
+      14.0,
+      14.0
+    ],
+    "selected": 1
+  },
+  {
+    "offset_exponent": 12,
+    "method": "expanded32",
+    "distances": [
+      0.0,
+      0.0,
+      8.0,
+      16.0,
+      16.0,
+      16.0
+    ],
+    "selected": 0
+  },
+  {
+    "offset_exponent": 12,
+    "method": "centered_expanded32",
+    "distances": [
+      6.0,
+      1.0,
+      9.0,
+      14.0,
+      14.0,
+      14.0
+    ],
+    "selected": 1
+  },
+  {
+    "offset_exponent": 30,
+    "method": "direct32",
+    "distances": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "selected": 0
+  },
+  {
+    "offset_exponent": 30,
+    "method": "expanded32",
+    "distances": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "selected": 0
+  },
+  {
+    "offset_exponent": 30,
+    "method": "centered_expanded32",
+    "distances": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "selected": 0
+  }
+]

@@ -1,0 +1,12 @@
+\begin{table}[!htbp]
+\singlespacing
+\centering\small
+\begin{tabular}{llll}
+\toprule Family & Offset & Coordinate increment & Queries\\\midrule
+Ordinary & 0 & 1 & 192\\
+Offset & $2^{8,12,16,20,24,28,30}$ & 1 & 1,344\\
+Small gap & $2^8$, $2^{12}$ & $2^{-4}$, $2^{-8}$, $2^{-12}$ & 1,152\\
+Input resolution & $2^{24}$, $2^{30}$ & $1/256$ & 384\\\bottomrule
+\end{tabular}
+\caption{Main grid, pooling two dimensions and three seeds. Each case has 32 queries and 1,000 database vectors. The increment describes a coordinate perturbation, not the achieved squared-distance margin.}\label{tab:grid}
+\end{table}

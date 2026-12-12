@@ -1,0 +1,17 @@
+family,method,queries,unique_queries,unique_failures,ideal_failures
+ordinary,direct,192,192,0,0
+ordinary,expanded,192,192,0,0
+ordinary,center_after,192,192,0,0
+ordinary,center_before,192,192,0,0
+offset,direct,1344,905,0,407
+offset,expanded,1344,905,544,983
+offset,center_after,1344,905,0,407
+offset,center_before,1344,1344,0,0
+ranking_gap,direct,1152,1052,0,46
+ranking_gap,expanded,1152,1052,485,536
+ranking_gap,center_after,1152,1052,25,71
+ranking_gap,center_before,1152,1152,36,36
+input_resolution,direct,384,5,0,276
+input_resolution,expanded,384,5,5,383
+input_resolution,center_after,384,5,0,276
+input_resolution,center_before,384,384,0,0

@@ -1,0 +1,11 @@
+dtype,method,queries,unique_queries,unique_failures,ideal_failures
+float32,center_after,3072,2154,25,754
+float32,center_before,3072,3072,36,36
+float32,direct,3072,2154,0,729
+float32,expanded,3072,2154,1034,1902
+float32,faiss_threshold_high,3072,2154,0,729
+float32,faiss_threshold_low,3072,2154,1130,1997
+float64,center_after,3072,3072,0,0
+float64,center_before,3072,3072,0,0
+float64,direct,3072,3072,0,0
+float64,expanded,3072,3072,727,727

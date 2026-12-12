@@ -1,0 +1,210 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\usepackage{amsmath,graphicx,booktabs,array}
+\usepackage{setspace}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{0.3in}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\doublespacing
+\title{Floating-Point Error in Nearest-Neighbor Search}
+\author{Evan Haque\\CSC 30100: Scientific Programming\\Instructor: Erik K. Grimmelmann}
+\date{December 2026}
+\input{layout.tex}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{1.5in}
+{\LARGE\bfseries Floating-Point Error in\\Nearest-Neighbor Search\par}
+\vspace{0.6in}
+{\large Evan Haque\par}
+CSC 30100: Scientific Programming\\
+Instructor: Erik K. Grimmelmann\\
+December 2026
+\vfill
+\begin{minipage}{0.9\textwidth}
+\singlespacing
+A study of storage precision, cancellation, centering, and accumulation precision in exhaustive nearest-neighbor search. Charts and tables accompany the discussion; reproduction details are provided in the appendix.
+\end{minipage}
+\vspace*{0.8in}
+\end{titlepage}
+\pagenumbering{arabic}
+\section*{Abstract}
+Exhaustive nearest-neighbor search evaluates every candidate, but finite-precision arithmetic can still change the winner. This project separates storage loss from distance-evaluation error using 96 synthetic cases, dimensions 64 and 256, and exact integer reference calculations. Among 2,154 float32 queries with unique exact stored-input neighbors, the expanded distance identity produces 1,034 incorrect selections. Centering after storage reduces this count to 25. In a selected follow-up cohort, widening only the sums to float64 reduces 25 failures among 143 unique queries to zero. Direct float32 differences preserve the stored-input answer throughout the main grid but miss the original answer on 729 of 3,072 queries. Faiss CPU checks and a three-dimensional website illustrate these mechanisms. Results describe constructed stress conditions, not real-world error rates.
+
+\section{Introduction}
+A nearest-neighbor search selects the database vector closest to a query. Although its mathematical definition is precise, the computer operates on stored numbers and rounded calculations. This project asks when those choices change the selected neighbor. The final ranking matters: a plausible distance estimate can select the wrong candidate, while a nonzero numerical error can be harmless when candidates are well separated.
+
+The motivation grew from work involving Faiss and binary Hamming search. The completed investigation focuses on Euclidean search, where representation, equivalent formulas, and summation affect the result. Binary search remains a separate integer-arithmetic control. The study connects the CSC 301 topics of floating-point representation, errors, sums, and linear algebra to a concrete decision made by search software.
+
+Four questions guide the work: can float32 storage erase meaningful differences; can equivalent formulas return different neighbors; what can centering and wider intermediates repair; and do related effects appear in Faiss CPU search? Independent references for original and stored coordinates distinguish the stage at which an answer is lost. The report expands the presentation using archived measurements, without rerunning the scientific experiments.
+
+\section{Numerical background}
+\subsection{Storage precision and reference geometries}
+Binary32 has 24 bits of significand precision, including the implicit leading bit; binary64 has 53. Spacing between representable values increases with magnitude. Goldberg~\cite{goldberg} and the course lectures~\cite{course} explain the underlying representation and rounding principles. For example, $2^{30}$, $2^{30}+1$, and $2^{30}+2$ are distinct binary64 values but all round to $2^{30}$ in binary32 under nearest rounding. Above $2^{30}$, binary32 spacing is $2^{30-23}=128$.
+
+Once these differences disappear, a later computation cannot recover them. Widening already stored float32 values differs from retaining float64 inputs throughout. Accordingly, the study distinguishes the \emph{original geometry}, before conversion, from the \emph{stored geometry} received by the distance kernel. A method can compute the latter correctly and still miss the original nearest neighbor. Combining both errors into one statistic would obscure their causes.
+
+\subsection{Equivalent distance formulas and centering}
+Squared Euclidean distance can be evaluated directly or through an expanded identity:
+\begin{align}
+D(q,x)&=\sum_{i=1}^{d}(q_i-x_i)^2,\label{eq:direct}\\
+D(q,x)&=\lVert q\rVert^2+\lVert x\rVert^2-2q^\mathrm{T}x.\label{eq:expanded}
+\end{align}
+The square root is unnecessary for selecting a minimum. Direct differences subtract coordinates before forming products. The expanded identity combines norms and dot products that may greatly exceed the final distance. Algebraic equality therefore does not guarantee matching floating-point answers.
+
+Translating nearby points by a large common offset preserves exact distances but enlarges the expanded terms. Subtracting their rounded values can erase the difference between competitors or produce negative squared-distance estimates. Faiss documents both direct and BLAS-based distance paths~\cite{faissimpl}. Its FAQ identifies centering as a response to cancellation in the expanded formula~\cite{faissfaq}.
+
+Subtracting the same center $c$ preserves exact differences because $(q-c)-(x-c)=q-x$. Centering can reduce intermediate magnitudes, but its timing matters. Centering before float32 conversion can preserve distinctions that centering afterward cannot restore. The experiments use the known common offset as the center, rather than estimating a mean.
+
+\subsection{Errors and ranking margins}
+Let $D_1$ be the unique smallest exact squared distance and $D_2$ the next smallest. If every computed distance has absolute error at most $E$, a sufficient condition for preserving the winner is
+\begin{equation}
+g=D_2-D_1>2E.\label{eq:margin}
+\end{equation}
+The winner's estimate is at most $D_1+E$, while competitors' estimates are at least $D_2-E$. The condition separates these bounds. It is sufficient, not necessary: failure of the inequality does not imply a wrong ranking. The runner evaluates it with exact rational quantities. This explains why small errors can matter for narrow margins and larger errors can be harmless for well-separated neighbors.
+
+\section{Experimental methods}
+\subsection{Synthetic inputs and controls}
+The main run contains 96 cases: 16 parameter settings, two dimensions (64 and 256), and three seeds (7, 19, and 43). Each case has 1,000 database vectors and 32 queries, giving 3,072 query instances per method and precision. Queries share cases and databases, so they are not independent samples from a natural population.
+
+Original coordinates lie on an integer grid divided by 65,536. Ordinary components are multiples of $1/16$ between $-8$ and $8$. Two candidates are planted for each query at first-coordinate offsets 1 and $1+2^b$; distractors fill the remaining rows. Seeded shuffling prevents candidate IDs from encoding the expected winner. Exact references determine the actual minimizing set, including accidental ties or closer distractors.
+
+Table~\ref{tab:grid} defines four families. Matched seeds preserve underlying coordinates across translation conditions. Supported offsets and grid values remain exactly representable in float64, ensuring reference distinctions survive generation. The coordinate increment is not the squared-distance ranking margin; the achieved margin is calculated exactly after storage.
+\input{exhibits/tab-grid.tex}
+
+\subsection{Methods and exact references}
+NumPy comparisons evaluate direct differences, the expanded identity, centering after storage, and centering before conversion, in float32 and float64. The center-before method changes which information reaches the kernel; it is not a repair of the original rounded array.
+
+The exact reference lifts finite binary coordinates to integers over a shared power-of-two denominator. If coordinates are $a_i/2^s$ and $b_i/2^s$, then
+\begin{equation}
+D(q,x)=\frac{\sum_i(a_i-b_i)^2}{2^{2s}}.
+\end{equation}
+Arbitrary-precision integers evaluate the numerator without fixed-width overflow. Applying this procedure to original and stored inputs supplies two reference answers. Float64 is not assumed exact for every distance calculation. Existing project checks compare the implementation with independent rational subtraction.
+
+Any candidate attaining the exact minimum counts as correct. Unique-minimum failures are reported separately; choosing another exact tied minimizer is permitted. Archives retain reference numerators and denominators, and CSVs record per-query outcomes. The figure script checks pooled main and controlled follow-up counts against saved summaries before exporting charts.
+
+\subsection{Faiss, follow-up, and environment}
+Faiss CPU comparisons use \texttt{IndexFlatL2} with float32 inputs and explicit high and low overrides of its distance-computation threshold. The original global threshold and CPU thread setting are restored afterward. Configuration labels describe requested settings rather than independently verified instruction sequences.
+
+Each search retrieves all candidates, allowing distances to be reconstructed by ID. Ranking checks retain Faiss's own first returned ID. Public API distances may already have negative estimates clipped; nonnegative output cannot prove stable internal arithmetic. These choices are documented in the protocol~\cite{protocol}.
+
+The follow-up uses six existing 256-dimensional small-gap cases: three seeds, offsets 256 and 4,096, and coordinate increment $1/4,096$. Six arithmetic treatments under two centering orders produce 2,304 measurement rows. A matched explicit float32 product-and-sum treatment controls for implementation changes when widening the accumulation. This examines selected difficult cases, not held-out data.
+
+Main metadata records Python 3.12.10, NumPy 2.2.5, Faiss 1.14.2, and arm64 macOS with Accelerate BLAS. The run took approximately 615 seconds. The installed Faiss binary's exact source commit is unknown, and GPU experiments were not run. One warm-up and ten timing repetitions were recorded, but differing NumPy and Faiss workloads prevent a direct speed comparison. Appendix~\ref{sec:reproduce} lists provenance and reproduction paths.
+
+\section{Results}
+\subsection{Pooled correctness and storage loss}
+Figure~\ref{fig:overall} separates stored-geometry and original-geometry failures; Table~\ref{tab:overall} supplies both precisions. Direct float32 differences have zero failures across 2,154 unique stored queries and zero tie-aware stored failures across all 3,072 queries. Yet they miss the original answer on 729 queries (23.73\%). Correct search on rounded inputs does not establish preservation of the original task.
+
+Only 2,154 float32 queries retain unique exact stored minima. The other 918 (29.88\%) have exact ties, whereas the original reference has unique minima throughout this grid. Restricting attention to surviving unique cases without reporting these ties would hide representation loss.
+\input{exhibits/fig-overall.tex}
+
+The expanded float32 identity fails on 1,034 of 2,154 unique stored queries (48.00\%) and on 1,902 of 3,072 original queries (61.91\%). Centering after storage reduces those counts to 25 (1.16\%) and 754 (24.54\%). The reduction of 1,009 unique stored failures is approximately 97.58\% of the uncentered count on this grid.
+
+Centering before storage has 36 failures among 3,072 unique stored queries and 36 against the original geometry. Comparing 36 directly with 25 would ignore different stored geometries and denominators. Its original-answer result instead shows how preprocessing can preserve distinctions lost during the original conversion.
+\input{exhibits/tab-overall.tex}
+
+\subsection{Offset sensitivity and distance errors}
+Figure~\ref{fig:offset} separates offset-family results by dtype and dimension. Each point pools three seeds and uses unique stored queries as its denominator. A point with no eligible queries is missing, rather than zero. Somewhere on the full grid, the uncentered expanded identity changes unique-neighbor answers in every seed-and-dimension combination.
+
+Float64 delays sensitivity to large offsets but does not remove it: expanded float64 fails on 727 of 3,072 queries (23.67\%), while direct and centered float64 have zero ranking failures here. Increased precision therefore does not make every tested formulation reliable at every scale.
+\input{exhibits/fig-offset.tex}
+
+Figure~\ref{fig:error} plots group maxima of absolute squared-distance error. Expanded float32 reaches approximately $3.436\times10^{10}$ over the full run; direct float32 reaches approximately $6.409\times10^{-4}$. The expanded calculation records 244,963 negative candidate-distance estimates. These are distance-level observations, not additional query failures, and cannot be added to incorrect-neighbor counts.
+
+A drop in stored-reference error at extreme offsets can indicate input collapse. Coincident stored coordinates have zero exact stored distance even when original distances differ. Error magnitudes must therefore be interpreted alongside original-answer correctness and tie counts.
+\input{exhibits/fig-error.tex}
+
+\subsection{Results by input family}
+Figure~\ref{fig:families} compares original-answer failures and surviving unique minima. All methods preserve the nearest neighbor in the 192 ordinary control queries. Thus the failures depend on scale and margin, rather than occurring on every input.
+
+The offset family has 1,344 queries, with 905 unique stored minima. Direct differences and centering after storage each miss 407 original answers; centering before storage misses none. In the input-resolution family, only five of 384 queries retain unique minima. Direct differences miss 276 original answers, while centering before conversion preserves all 384.
+
+Small-gap cases retain 1,052 unique stored minima among 1,152 queries. Direct differences have zero unique stored failures and 46 original failures. Centering after storage has 25 unique stored failures and 71 original failures. Centering before storage retains 1,152 unique minima but introduces 36 arithmetic failures. Moving coordinates near the origin does not guarantee preservation of very narrow margins.
+\input{exhibits/fig-families.tex}
+
+These proportions are chosen experimental conditions, not estimates for real embeddings. Charts use counts and stratification rather than population significance tests. Shared cases and selection of the follow-up after inspection would make an independent-binomial interpretation misleading.
+
+\subsection{A centered failure and the precision follow-up}
+A saved 256-dimensional example (seed 7, offset $2^8$, increment $2^{-12}$) explains a remaining failure. Query 0's exact nearest candidate is ID 583 at squared distance 1. Candidate 552 has squared distance $16,785,409/16,777,216$, approximately 1.0004883409. Centered expanded float32 reports 1.0 for both and selects 552. This computed tie replaces a unique exact winner.
+
+Figure~\ref{fig:followup} and Table~\ref{tab:followup} show the controlled follow-up. After-storage centering leaves 143 unique minima among 192 queries. Both the baseline expanded float32 and matched explicit float32 reduction fail on 25 (17.48\%). Widening only sums to float64 produces zero failures. Full float64 intermediates, including subsequent float32 output conversion, also preserve every winner in this cohort.
+\input{exhibits/fig-followup.tex}
+
+Before-storage centering retains 192 unique queries; both float32 expanded treatments fail on 36 (18.75\%), while widened treatments have zero failures. Reproducing baseline failures in the matched explicit control strengthens the interpretation that accumulation precision helped. NumPy documents that reduction strategy and accumulation dtype affect summation accuracy~\cite{numpysum}.
+
+Zero ranking failures do not imply exact distances. Float32 products with float64 sums retain maximum absolute error of approximately $5.960\times10^{-8}$. Full float64 intermediates have zero stored-reference distance error in this cohort; converting their output back to float32 rounds distances without changing winners. Every widened center-after treatment still misses 22 original answers among all 192 queries. Wider arithmetic cannot reconstruct discarded coordinates.
+\input{exhibits/tab-followup.tex}
+
+\subsection{Faiss CPU and binary controls}
+The Faiss high-threshold configuration has zero unique stored failures and 729 original failures, matching direct float32 totals. The low-threshold configuration has 1,130/2,154 unique stored failures (52.46\%) and 1,997/3,072 original failures (65.01\%). These are results under explicit overrides, not a default Faiss error rate. Implementation notes describe direct and norm-and-dot-product paths selected by a query-count-times-dimension threshold~\cite{faissimpl}; the saved pre-override threshold is 128,000.
+
+The low-threshold and NumPy expanded results differ. Reduction orders and intermediate handling can differ between implementations, but these measurements do not isolate an instruction-level cause. Likewise, clipped API distances limit conclusions about negative internal estimates.
+
+Packed Hamming codes of 64, 256, and 512 bits provide a separate arithmetic control using exhaustive \texttt{IndexBinaryFlat}~\cite{faissbinary}. Independent XOR and population counts agree with all 96,000 candidate distances across 96 queries. All nearest-neighbor selections satisfy the exact tie policy, including deliberately duplicated codes. This verifies those integer calculations, not whether binary encodings preserve numerical or Euclidean closeness. Encoding quality would require its own evaluation.
+
+\section{Website demonstration}
+The local website presents actual three-dimensional examples of ordinary scale, cancellation, and input collapse, rather than projections of the high-dimensional benchmark. Calculations are exported from Python; rotating the camera changes the view, not the distance results. Local display coordinates remain separate from calculation inputs.
+
+At ordinary scale, all methods select candidate 1; exact squared distances are 6, 1, 9, 14, 14, and 14. At offset $2^{12}$, stored distances remain unchanged, but expanded float32 selects candidate 0. Direct differences, centering, and wider arithmetic retain candidate 1. This isolates arithmetic error with a unique stored answer.
+
+At offset $2^{30}$, all six stored distances become zero. Selecting candidate 0 satisfies the stored tie policy but misses original candidate 1. Centering or widening afterward cannot resolve the lost distinction. Figure~\ref{fig:demo} preserves these presets in a static exhibit. The website explains mechanisms; it supplies neither a population error rate nor a live Faiss GPU benchmark.
+\input{exhibits/fig-demo.tex}
+
+\section{Discussion and limitations}
+Search correctness depends on three stages: which distinctions storage retains, how accurately arithmetic evaluates stored distances, and how much error the ranking margin tolerates. The experiments show why success at one stage does not guarantee an original-answer result. Centering known offsets before conversion can preserve information; direct differences or wider intermediates can improve calculations after storage. Close competitors remain especially sensitive.
+
+All inputs are synthetic, with only two dimensions and three seeds. The center is known, and the follow-up reuses selected difficult cases. The study therefore establishes mechanisms under controlled conditions, not real-data failure rates, approximate-index recall, or GPU accuracy. The unverified installed Faiss commit also limits exact library-specific replication.
+
+Performance is outside the main claim. NumPy computes unsorted distance matrices, while Faiss retrieves all neighbors in sorted order. A fair speed study would define the same retrieval task, control threads, and verify correctness under that workload. No cross-library speedup is inferred here.
+
+Saved analysis reports no violations of the sufficient margin condition, no nonfinite outputs, and no unique-neighbor failures in ordinary controls. These support internal consistency, not a proof that the implementation is error-free. Future work could examine real data, alternative summation, and top-$k$ ties. GPU tests require a verified build and synchronized timing.
+
+\section{Conclusion}
+Finite precision can change the answer even in exhaustive search. Direct float32 differences preserve stored-input decisions on this grid but still miss original answers after conversion. The expanded identity adds arithmetic failures; centering removes most, while narrow margins expose remaining cases. Wider accumulation preserves the selected follow-up's stored winners but cannot recover discarded input information. Faiss and Hamming controls connect these principles to search software.
+\label{bodyend}
+\clearpage
+\begin{singlespace}
+\begin{thebibliography}{9}
+\bibitem{goldberg} David Goldberg. ``What Every Computer Scientist Should Know About Floating-Point Arithmetic.'' \emph{ACM Computing Surveys}, 23(1), 1991, pp. 5--48. Edited reprint in Oracle's \emph{Numerical Computation Guide}. \url{https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html}. Accessed December 11, 2026.
+\bibitem{course} Erik K. Grimmelmann. CSC 30100 Scientific Programming, Fall 2026: SP 04 Floating-Point Theory; SP 05 IEEE Floating-Point Standard; SP 07 Errors; SP 08 Sums; SP 20 Linear Algebra Review. Course lecture materials, City College of New York.
+\bibitem{faissimpl} Faiss contributors. ``Implementation Notes,'' section ``Matrix multiplication to do many L2 distance computations.'' \url{https://github.com/facebookresearch/faiss/wiki/Implementation-notes}. Accessed December 11, 2026. Current documentation supplies context; recorded metadata identifies the experimental installation.
+\bibitem{faissfaq} Faiss contributors. ``FAQ,'' section ``Why do I get weird results with brute force search on vectors with large components?'' \url{https://github.com/facebookresearch/faiss/wiki/FAQ}. Accessed December 11, 2026.
+\bibitem{numpysum} NumPy developers. ``numpy.sum,'' Notes and dtype parameter. \url{https://numpy.org/doc/stable/reference/generated/numpy.sum.html}. Accessed December 11, 2026. The experimental NumPy version is 2.2.5.
+\bibitem{faissbinary} Faiss contributors. ``Binary Indexes,'' sections ``Overview'' and ``IndexBinaryFlat.'' \url{https://github.com/facebookresearch/faiss/wiki/Binary-indexes}. Accessed December 11, 2026.
+\bibitem{protocol} Evan Haque. \emph{Floating Point Error in Nearest Neighbor Search}: experiment protocol, source code, archived main measurements, controlled precision follow-up, and exported website scenarios. Local project repository, November 27, 2026. Primary paths and provenance are listed in Appendix~\ref{sec:reproduce}.
+\end{thebibliography}
+\end{singlespace}
+\clearpage
+\appendix
+\singlespacing
+\section{Reproducibility and file provenance}\label{sec:reproduce}
+\begin{singlespace}
+The main run is stored under \path{results/preliminary-main-2026-11-27/}. Its source commit is \path{db1e0fa592958b454dada58d0a8971fe8ce16565}, with a clean working tree recorded at run time. The saved Python-source SHA-256 is \path{6b57e0aaeca1b0ac7d983f4d13f569e274bce25303eb4a5f16db08957154a927}.
+
+\medskip
+The controlled follow-up uses \path{results/centered-precision-controlled-2026-11-27/}. Its reviewed summaries are in \path{benchmarks/centered-precision-followup-2026-11-27/}. These similarly named directories refer to the controlled measurements and their published summary, respectively. The earlier exploratory follow-up is not the source of the report's controlled comparison.
+
+\medskip
+The primary inputs to report figures are the main \path{measurements.csv}, \path{storage.csv}, and \path{hamming.csv}; the controlled follow-up \path{measurements.csv}; and \path{visualizer/scenarios.js}. Report-generated CSV tables and SHA-256 input hashes are in \path{report/tables/}. The figure script does not rerun search experiments. It verifies the pooled main counts against the saved summary and exports vector PDF and high-resolution PNG versions of all six figures.
+
+\medskip
+From the repository root, regenerate exhibits with:
+\begin{verbatim}
+python3 report/make_figures.py
+\end{verbatim}
+Compile the report with Tectonic, or use a XeLaTeX-based editor:
+\begin{verbatim}
+tectonic --keep-logs report/report.tex
+\end{verbatim}
+Times New Roman is used where available. A portable alternative is TeX Gyre Termes. Raw result directories are locally available but ignored by Git; a fresh clone requires those archived runs before regenerating the charts. The included figure files allow the LaTeX report to compile without the raw measurements.
+
+\medskip
+To rerun the scientific experiments, use the documented project commands for the main profile and controlled follow-up. Such a rerun can change timings and library-sensitive arithmetic; preserve its environment and provenance independently instead of overwriting the historical run. The report's findings refer to the archived November measurements, not to a fresh execution in December.
+\end{singlespace}
+\end{document}

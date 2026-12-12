@@ -1,0 +1,14 @@
+\begin{table}[!htbp]
+\singlespacing
+\centering\small
+\begin{tabular}{lrr}
+\toprule Follow-up treatment & Center after & Center before\\\midrule
+Expanded float32 & 25/143 & 36/192\\
+Matched float32 products and sums & 25/143 & 36/192\\
+Float32 products, float64 sums & 0/143 & 0/192\\
+Float64 products and sums & 0/143 & 0/192\\
+Float64 intermediates, float32 output & 0/143 & 0/192\\
+Direct float32 differences & 0/143 & 0/192\\\bottomrule
+\end{tabular}
+\caption{Unique stored-input failures in the follow-up. The widened center-after treatments still have 22 original-geometry failures among all 192 queries.}\label{tab:followup}
+\end{table}

@@ -1,0 +1,44 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\usepackage{amsmath,graphicx,booktabs,array}
+\usepackage{setspace}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{0.3in}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\doublespacing
+\title{Charts and Tables: Floating-Point Error in Nearest-Neighbor Search}
+\author{Evan Haque}
+\date{December 2026}
+\input{layout.tex}
+\begin{document}
+\singlespacing
+\begin{center}
+{\Large\bfseries Floating-Point Error in Nearest-Neighbor Search\par}
+\medskip
+{\large Charts and Tables\par}
+Evan Haque, CSC 30100, December 2026
+\end{center}
+These exhibits summarize the archived November 27 experiments. Counts describe a deliberately constructed synthetic stress grid; they are not population error rates. All figures and tables are shared with the report through the files in \path{exhibits/}.
+\medskip
+\input{exhibits/tab-grid.tex}
+\clearpage
+\input{exhibits/fig-overall.tex}
+\input{exhibits/tab-overall.tex}
+\clearpage
+\input{exhibits/fig-offset.tex}
+\clearpage
+\input{exhibits/fig-error.tex}
+\clearpage
+\input{exhibits/fig-families.tex}
+\clearpage
+\input{exhibits/fig-followup.tex}
+\input{exhibits/tab-followup.tex}
+\clearpage
+\input{exhibits/fig-demo.tex}
+\clearpage
+\end{document}

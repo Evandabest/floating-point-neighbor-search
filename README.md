@@ -119,6 +119,11 @@ that a Metal-enabled build exposes a usable GPU in the current session.
 
 ## Results and notebook
 
+The [final report](report/report.pdf) and [LaTeX source](report/report.tex) expand
+the presentation with six Matplotlib figures, numerical tables, exact-reference
+methods, and interpretation limits. See the [report instructions](report/README.md)
+for editing, building, and regenerating the exhibits from archived measurements.
+
 Open [the study notebook](notebooks/study.ipynb) in Jupyter. It loads the most recent
 completed run, or creates a pilot if none exists. It shows summary tables, a
 reproducible failure example, input-storage effects, and Hamming correctness.
