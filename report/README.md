@@ -2,11 +2,13 @@
 
 Start with **report.pdf** to review the manuscript. Edit **report.tex** for revisions.
 
-The reviewed PDF has 13 pages of main content (including the abstract and integrated
+The reviewed PDF has 14 pages of main content (including the abstract and integrated
 exhibits), a separate title page, one reference page, and one reproduction appendix:
-16 pages total. Body text is double-spaced, 12 pt Times New Roman on US Letter with
+17 pages total. Body text is double-spaced, 12 pt Times New Roman on US Letter with
 one-inch margins; exhibit captions and tables use single spacing. Six figures and
-three tables accompany the relevant methods, results, and demo discussion.
+three tables accompany the relevant methods, results, and demo discussion. Three
+short code excerpts explain the distance kernels, exact minimizers, and wider sums.
+The repository URL appears on the title page, in the references, and in the appendix.
 
 `charts.pdf` is a separate seven-page collection of the same six figures and three
 tables. Edit shared exhibit files under `exhibits/` to update both documents.
@@ -64,7 +66,8 @@ python3 report/build_pdf_offline.py charts
 Run that command from the repository root. The fallback reads the same manuscript,
 uses native XeTeX font declarations and explicit 12 pt type with 24 pt body leading,
 and uses only cached packages. It creates and removes its temporary source and
-font copies. Printed URLs remain readable but are not clickable PDF hyperlinks.
+font copies. The project repository URL is clickable in the offline PDF; other printed URLs
+remain plain text.
 The standard source uses normal packages and enables hyperlinks. Body wording,
 equations, statistics, references, and chart assets are shared between both builds.
 

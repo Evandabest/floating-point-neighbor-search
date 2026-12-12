@@ -2,7 +2,7 @@
 
 Text and equations come from report.tex or charts.tex (selected by the argument). This fallback replaces only
 the preamble: 12 pt Times New Roman, 24 pt body leading, native XeTeX fonts,
-and breakable printed URLs. It omits PDF hyperlinks. Use standard XeLaTeX
+and breakable printed URLs. It adds a native PDF link for the project URL; other printed URLs are plain text. Use standard XeLaTeX
 for a portable build with hyperlinks and the conventional package preamble.
 """
 from pathlib import Path
@@ -50,6 +50,7 @@ pre=r'''\documentclass[11pt,letterpaper]{article}
 \def\pathchars#1{\ifx#1\relax\else#1\allowbreak\expandafter\pathchars\fi}
 \newcommand{\url}[1]{\begingroup\small\ttfamily\expandafter\pathchars\detokenize{#1}\relax\endgroup}
 \let\path\url
+\newcommand{\href}[2]{\leavevmode\special{pdf:ann width 460pt height 11pt depth 3pt << /Subtype /Link /Border [0 0 0] /A << /S /URI /URI (#1) >> >>}#2}
 \setlength{\parindent}{0.3in}
 \setlength{\parskip}{0pt}
 \setlength{\emergencystretch}{2em}

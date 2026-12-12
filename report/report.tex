@@ -24,7 +24,10 @@
 {\large Evan Haque\par}
 CSC 30100: Scientific Programming\\
 Instructor: Erik K. Grimmelmann\\
-December 2026
+December 2026\par
+\medskip
+{\small Project repository:\par}
+\projectrepository
 \vfill
 \begin{minipage}{0.9\textwidth}
 \singlespacing
@@ -37,11 +40,11 @@ A study of storage precision, cancellation, centering, and accumulation precisio
 Exhaustive nearest-neighbor search evaluates every candidate, but finite-precision arithmetic can still change the winner. This project separates storage loss from distance-evaluation error using 96 synthetic cases, dimensions 64 and 256, and exact integer reference calculations. Among 2,154 float32 queries with unique exact stored-input neighbors, the expanded distance identity produces 1,034 incorrect selections. Centering after storage reduces this count to 25. In a selected follow-up cohort, widening only the sums to float64 reduces 25 failures among 143 unique queries to zero. Direct float32 differences preserve the stored-input answer throughout the main grid but miss the original answer on 729 of 3,072 queries. Faiss CPU checks and a three-dimensional website illustrate these mechanisms. Results describe constructed stress conditions, not real-world error rates.
 
 \section{Introduction}
-A nearest-neighbor search selects the database vector closest to a query. Although its mathematical definition is precise, the computer operates on stored numbers and rounded calculations. This project asks when those choices change the selected neighbor. The final ranking matters: a plausible distance estimate can select the wrong candidate, while a nonzero numerical error can be harmless when candidates are well separated.
+Nearest-neighbor search selects the database vector closest to a query, using stored numbers and rounded calculations. This project asks when those choices change the winner. A plausible distance estimate can select the wrong candidate, while numerical error can be harmless when candidates are well separated.
 
 The motivation grew from work involving Faiss and binary Hamming search. The completed investigation focuses on Euclidean search, where representation, equivalent formulas, and summation affect the result. Binary search remains a separate integer-arithmetic control. The study connects the CSC 301 topics of floating-point representation, errors, sums, and linear algebra to a concrete decision made by search software.
 
-Four questions guide the work: can float32 storage erase meaningful differences; can equivalent formulas return different neighbors; what can centering and wider intermediates repair; and do related effects appear in Faiss CPU search? Independent references for original and stored coordinates distinguish the stage at which an answer is lost. The report expands the presentation using archived measurements, without rerunning the scientific experiments.
+The study examines float32 storage loss, equivalent distance formulas, centering, wider intermediates, and Faiss CPU search. Separate references distinguish errors in storing inputs from errors in calculating distances. All results use archived measurements from the completed presentation.
 
 \section{Numerical background}
 \subsection{Storage precision and reference geometries}
@@ -80,11 +83,56 @@ Table~\ref{tab:grid} defines four families. Matched seeds preserve underlying co
 \subsection{Methods and exact references}
 NumPy comparisons evaluate direct differences, the expanded identity, centering after storage, and centering before conversion, in float32 and float64. The center-before method changes which information reaches the kernel; it is not a repair of the original rounded array.
 
+Code excerpt 1 shows the actual distance kernels in \path{src/neighbor_study/methods.py}; only the expanded return expression is line-wrapped for the page. Both keep the input dtype. The direct implementation forms small differences first, while the expanded kernel builds norms and a matrix product before subtraction.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\singlespacing
+\small\textbf{Code excerpt 1. Direct and expanded distance kernels}
+\par\medskip
+\fontsize{9}{11}\selectfont
+\begin{verbatim}
+def direct(queries, database):
+    # One query at a time avoids an nq * nb * dimension temporary allocation.
+    result = np.empty((len(queries), len(database)), dtype=queries.dtype)
+    for i, query in enumerate(queries):
+        delta = query - database
+        result[i] = np.sum(delta * delta, axis=1, dtype=queries.dtype)
+    return result
+
+def expanded(queries, database):
+    qnorm = np.sum(queries * queries, axis=1, dtype=queries.dtype)
+    dnorm = np.sum(database * database, axis=1, dtype=database.dtype)
+    return ((qnorm[:, None] + dnorm[None, :])
+            - queries.dtype.type(2) * (queries @ database.T))
+\end{verbatim}
+\end{minipage}
+\end{center}
+
+
 The exact reference lifts finite binary coordinates to integers over a shared power-of-two denominator. If coordinates are $a_i/2^s$ and $b_i/2^s$, then
 \begin{equation}
 D(q,x)=\frac{\sum_i(a_i-b_i)^2}{2^{2s}}.
 \end{equation}
 Arbitrary-precision integers evaluate the numerator without fixed-width overflow. Applying this procedure to original and stored inputs supplies two reference answers. Float64 is not assumed exact for every distance calculation. Existing project checks compare the implementation with independent rational subtraction.
+
+Code excerpt 2, from \path{src/neighbor_study/reference.py}, selects all exact minimizers from the arbitrary-precision numerator row. No floating tolerance enters this selection; the common denominator does not affect the ordering.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\singlespacing
+\small\textbf{Code excerpt 2. Exact minimizing-set selection}
+\par\medskip
+\fontsize{9}{11}\selectfont
+\begin{verbatim}
+def minima(self, query: int) -> list[int]:
+    row = self.numerators[query]
+    minimum = min(row)
+    return [i for i, value in enumerate(row) if value == minimum]
+\end{verbatim}
+\end{minipage}
+\end{center}
+
 
 Any candidate attaining the exact minimum counts as correct. Unique-minimum failures are reported separately; choosing another exact tied minimizer is permitted. Archives retain reference numerators and denominators, and CSVs record per-query outcomes. The figure script checks pooled main and controlled follow-up counts against saved summaries before exporting charts.
 
@@ -94,6 +142,28 @@ Faiss CPU comparisons use \texttt{IndexFlatL2} with float32 inputs and explicit 
 Each search retrieves all candidates, allowing distances to be reconstructed by ID. Ranking checks retain Faiss's own first returned ID. Public API distances may already have negative estimates clipped; nonnegative output cannot prove stable internal arithmetic. These choices are documented in the protocol~\cite{protocol}.
 
 The follow-up uses six existing 256-dimensional small-gap cases: three seeds, offsets 256 and 4,096, and coordinate increment $1/4,096$. Six arithmetic treatments under two centering orders produce 2,304 measurement rows. A matched explicit float32 product-and-sum treatment controls for implementation changes when widening the accumulation. This examines selected difficult cases, not held-out data.
+
+Code excerpt 3 is the reduction helper in \path{src/neighbor_study/methods.py}. The matched control passes \texttt{np.float32}; the wider-sum treatment passes \texttt{np.float64}, while query and database arrays remain float32. Products therefore round before widening, isolating accumulation and subsequent arithmetic from operand storage.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\singlespacing
+\small\textbf{Code excerpt 3. Explicit accumulation-precision control}
+\par\medskip
+\fontsize{9}{11}\selectfont
+\begin{verbatim}
+def _expanded_reduction(queries, database, dtype):
+    qnorm = np.sum(queries * queries, axis=1, dtype=dtype)
+    dnorm = np.sum(database * database, axis=1, dtype=dtype)
+    result = np.empty((len(queries), len(database)), dtype=dtype)
+    for i, query in enumerate(queries):
+        dot = np.sum(query * database, axis=1, dtype=dtype)
+        result[i] = (qnorm[i] + dnorm) - dtype(2) * dot
+    return result
+\end{verbatim}
+\end{minipage}
+\end{center}
+
 
 Main metadata records Python 3.12.10, NumPy 2.2.5, Faiss 1.14.2, and arm64 macOS with Accelerate BLAS. The run took approximately 615 seconds. The installed Faiss binary's exact source commit is unknown, and GPU experiments were not run. One warm-up and ten timing repetitions were recorded, but differing NumPy and Faiss workloads prevent a direct speed comparison. Appendix~\ref{sec:reproduce} lists provenance and reproduction paths.
 
@@ -128,7 +198,7 @@ The offset family has 1,344 queries, with 905 unique stored minima. Direct diffe
 Small-gap cases retain 1,052 unique stored minima among 1,152 queries. Direct differences have zero unique stored failures and 46 original failures. Centering after storage has 25 unique stored failures and 71 original failures. Centering before storage retains 1,152 unique minima but introduces 36 arithmetic failures. Moving coordinates near the origin does not guarantee preservation of very narrow margins.
 \input{exhibits/fig-families.tex}
 
-These proportions are chosen experimental conditions, not estimates for real embeddings. Charts use counts and stratification rather than population significance tests. Shared cases and selection of the follow-up after inspection would make an independent-binomial interpretation misleading.
+These proportions are chosen experimental conditions, not estimates for real embeddings. Charts use counts and stratification rather than population significance tests. Shared cases and follow-up selection preclude an independent-binomial interpretation.
 
 \subsection{A centered failure and the precision follow-up}
 A saved 256-dimensional example (seed 7, offset $2^8$, increment $2^{-12}$) explains a remaining failure. Query 0's exact nearest candidate is ID 583 at squared distance 1. Candidate 552 has squared distance $16,785,409/16,777,216$, approximately 1.0004883409. Centered expanded float32 reports 1.0 for both and selects 552. This computed tie replaces a unique exact winner.
@@ -177,7 +247,7 @@ Finite precision can change the answer even in exhaustive search. Direct float32
 \bibitem{faissfaq} Faiss contributors. ``FAQ,'' section ``Why do I get weird results with brute force search on vectors with large components?'' \url{https://github.com/facebookresearch/faiss/wiki/FAQ}. Accessed December 11, 2026.
 \bibitem{numpysum} NumPy developers. ``numpy.sum,'' Notes and dtype parameter. \url{https://numpy.org/doc/stable/reference/generated/numpy.sum.html}. Accessed December 11, 2026. The experimental NumPy version is 2.2.5.
 \bibitem{faissbinary} Faiss contributors. ``Binary Indexes,'' sections ``Overview'' and ``IndexBinaryFlat.'' \url{https://github.com/facebookresearch/faiss/wiki/Binary-indexes}. Accessed December 11, 2026.
-\bibitem{protocol} Evan Haque. \emph{Floating Point Error in Nearest Neighbor Search}: experiment protocol, source code, archived main measurements, controlled precision follow-up, and exported website scenarios. Local project repository, November 27, 2026. Primary paths and provenance are listed in Appendix~\ref{sec:reproduce}.
+\bibitem{protocol} Evan Haque. \emph{Floating Point Error in Nearest Neighbor Search}: experiment protocol, source code, archived main measurements, controlled precision follow-up, and exported website scenarios. Project repository: \url{https://github.com/Evandabest/floating-point-neighbor-search}. Archived experiments dated November 27, 2026. Primary paths and provenance are listed in Appendix~\ref{sec:reproduce}.
 \end{thebibliography}
 \end{singlespace}
 \clearpage
@@ -185,6 +255,10 @@ Finite precision can change the answer even in exhaustive search. Direct float32
 \singlespacing
 \section{Reproducibility and file provenance}\label{sec:reproduce}
 \begin{singlespace}
+Source code, the visualizer, and report materials are available in the project repository:\par
+\projectrepository
+
+\medskip
 The main run is stored under \path{results/preliminary-main-2026-11-27/}. Its source commit is \path{db1e0fa592958b454dada58d0a8971fe8ce16565}, with a clean working tree recorded at run time. The saved Python-source SHA-256 is \path{6b57e0aaeca1b0ac7d983f4d13f569e274bce25303eb4a5f16db08957154a927}.
 
 \medskip
