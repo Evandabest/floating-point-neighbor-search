@@ -124,9 +124,9 @@ inputs=[MAIN/'measurements.csv',MAIN/'storage.csv',MAIN/'hamming.csv',FOLLOW/'me
 manifest={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs}
 (HERE/'tables/source_hashes.json').write_text(json.dumps(manifest,indent=2)+'\n')
 with (HERE/'tables/offset_counts.csv').open('w') as f:
-    w=csv.writer(f);w.writerow(['dtype','dimension','method','offset_exponent','failures','unique_queries']);w.writerows(offset_data)
+    w=csv.writer(f, lineterminator='\n');w.writerow(['dtype','dimension','method','offset_exponent','failures','unique_queries']);w.writerows(offset_data)
 with (HERE/'tables/overall_counts.csv').open('w') as f:
-    w=csv.writer(f);w.writerow(['dtype','method','queries','unique_queries','unique_failures','ideal_failures'])
+    w=csv.writer(f, lineterminator='\n');w.writerow(['dtype','method','queries','unique_queries','unique_failures','ideal_failures'])
     for g in summary['distance_groups']:
         a=selected(g['dtype'],g['method'])
         assert failures(a)==g['unique_stored_failures'] and unique(a)==g['unique_stored_queries']
@@ -134,14 +134,14 @@ with (HERE/'tables/overall_counts.csv').open('w') as f:
         w.writerow([g['dtype'],g['method'],len(a),unique(a),failures(a),ideal(a)])
 (HERE/'tables/demo_values.json').write_text(json.dumps(demo,indent=2)+'\n')
 with (HERE/'tables/family_counts.csv').open('w') as f:
-    w=csv.writer(f);w.writerow(['family','method','queries','unique_queries','unique_failures','ideal_failures'])
+    w=csv.writer(f, lineterminator='\n');w.writerow(['family','method','queries','unique_queries','unique_failures','ideal_failures'])
     for family in families:
         for method in ['direct','expanded','center_after','center_before']:
             a=selected('float32',method,family)
             w.writerow([family,method,len(a),unique(a),failures(a),ideal(a)])
 follow_summary=json.loads((ROOT/'benchmarks/centered-precision-followup-2026-11-27/summary.json').read_text())
 with (HERE/'tables/followup_counts.csv').open('w') as f:
-    w=csv.writer(f);w.writerow(['condition','method','queries','unique_queries','unique_failures','ideal_failures'])
+    w=csv.writer(f, lineterminator='\n');w.writerow(['condition','method','queries','unique_queries','unique_failures','ideal_failures'])
     for g in follow_summary:
         a=[r for r in follow if r['condition']==g['condition'] and r['method']==g['method']]
         assert (len(a),unique(a),failures(a),ideal(a)) == (g['queries'],g['unique_queries'],g['unique_failures'],g['ideal_failures'])
